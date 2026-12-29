@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Muse Web</title>
+<style>
+:root{color-scheme:light;--bg:#f7f6fb;--tx:#17131f;--mu:#6b6578}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#100d18;--tx:#f4f1fa;--mu:#a49db3}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,sans-serif;padding:calc(32px + env(safe-area-inset-top)) 28px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;text-align:center}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.logo{width:104px;height:104px;border-radius:30px;background:linear-gradient(160deg,#5b3df5,#ec4899);display:grid;place-items:center;box-shadow:0 18px 40px #7c3aed55;margin-bottom:14px}
+h1{font-size:28px;letter-spacing:-.02em}
+p{color:var(--mu);line-height:1.5;max-width:280px}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid #8b5cf633;border-top-color:#8b5cf6;animation:r .8s linear infinite;margin-top:18px}
+@keyframes r{to{transform:rotate(1turn)}}
+button{width:100%;max-width:360px;align-self:center;border:0;border-radius:16px;padding:16px;font:600 16px system-ui;color:#fff;background:linear-gradient(90deg,#5b3df5,#c0398f)}
+button:active{transform:scale(.98)}
+[hidden]{display:none}
+small{color:var(--mu);margin-top:14px}
+</style>
+</head>
+<body>
+<main>
+  <div class="logo"><svg width="60" height="60" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M10 5l1.6 6.4L18 13l-6.4 1.6L10 21l-1.6-6.4L2 13l6.4-1.6zM18 2l.8 3.2L22 6l-3.2.8L18 10l-.8-3.2L14 6l3.2-.8z"/></svg></div>
+  <h1 id="judul">Muse Web</h1>
+  <p id="pesan" aria-live="polite">Menghubungkan ke muse.ai…</p>
+  <div class="spin" id="spin"></div>
+</main>
+<button id="ulang" hidden>Coba lagi</button>
+<small>Aplikasi tidak resmi · login di situs asli</small>
+<script>
+const $=id=>document.getElementById(id);
+async function buka(){
+  $('judul').textContent='Muse Web';
+  $('pesan').textContent='Menghubungkan ke muse.ai…';
+  $('spin').hidden=false; $('ulang').hidden=true;
+  if(!window.__TAURI_INTERNALS__) return;
+  const c=new AbortController(), t=setTimeout(()=>c.abort(),10000);
+  try{
+    await fetch('https://muse.ai/',{mode:'no-cors',cache:'no-store',signal:c.signal});
+    location.replace('https://muse.ai/');
+  }catch(e){
+    $('judul').textContent='Tidak bisa terhubung';
+    $('pesan').textContent='Periksa koneksi internet kamu, lalu coba lagi.';
+    $('spin').hidden=true; $('ulang').hidden=false;
+  }finally{clearTimeout(t)}
+}
+$('ulang').onclick=buka;
+buka();
+</script>
+</body>
+</html>
